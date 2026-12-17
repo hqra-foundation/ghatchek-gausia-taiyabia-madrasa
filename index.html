@@ -140,6 +140,40 @@ input,select,textarea{border-color:#bcd8c9}
 
 html.dk{filter:invert(1) hue-rotate(180deg);background:#fff}html.dk img,html.dk canvas,html.dk .top,html.dk .nav,html.dk .btn:not(.sec),html.dk .av{filter:invert(1) hue-rotate(180deg)}
 </style>
+<style id="pdfui">/* PDF-ডিজাইন অনুযায়ী UI */
+.top{padding:9px 12px;gap:8px;background:linear-gradient(135deg,#0B5D3B,#0a4f33);border-bottom:3px solid #D4AF37}
+.top .brand{flex:1}
+.brand .logo{width:50px;height:50px;border:2px solid #D4AF37;box-shadow:0 0 0 2px rgba(255,255,255,.25);overflow:hidden}
+.brand .logo img{width:100%;height:100%;object-fit:contain;background:#fff}
+.brand b{white-space:normal;overflow:visible;text-overflow:clip;font-size:14.5px;line-height:1.3;font-weight:700}
+.brand small{font-size:11.5px;color:#e5cf7c;margin-top:2px}
+.ico{background:transparent;border:0;width:34px;height:40px;font-size:22px;flex:none}
+#hBack{font-size:24px;padding:0}
+.nav{padding:0 0 env(safe-area-inset-bottom);gap:0;border-top:1px solid #e1e8e4;box-shadow:0 -2px 10px rgba(16,40,32,.08);background:#fff}
+.nav button{border-radius:0;padding:7px 2px 6px;font-size:10.5px;font-weight:600;color:#3d4a52;gap:3px;position:relative}
+.nav button i{line-height:0;display:block}
+.nav button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav button.on{background:#0B5D3B;color:#fff}
+.nav button.on::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:#D4AF37}
+@media(min-width:900px){.nav button{padding:11px 14px}}
+.qa{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}
+.qa button{border:0;border-radius:12px;padding:12px 8px;font-weight:700;font-size:14.5px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;line-height:1.25;text-align:center}
+.qa button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.qa .p{background:linear-gradient(135deg,#12a06f,#0B6B4A);color:#fff;box-shadow:0 2px 6px rgba(11,93,59,.3)}
+.qa .s{background:#fff;color:#12352d;border:1px solid #d8e3dd;box-shadow:var(--sh)}
+.qa .s svg{color:#0B5D3B}
+.clsc h3{display:flex;align-items:center;gap:8px;font-size:16px;margin-bottom:4px}
+.clsc .row{padding:9px 2px}.clsc .row .info b{font-weight:500;font-size:14.5px;color:#1f2933}
+.clsc .badge{background:#e3efe9;color:#345;font-weight:600;font-size:12px}
+.tiles.c3{grid-template-columns:repeat(3,1fr);gap:8px}
+.tiles.c3 .tile{padding:9px 4px 8px;border-radius:10px;gap:5px;border-bottom-width:3px;justify-content:flex-start;min-height:78px}
+.tiles.c3 .tile i{width:34px;height:34px;border-radius:50%;background:#eef4f0;display:grid;place-items:center;font-size:18px}
+.tiles.c3 .tile b{font-size:11.5px;line-height:1.25;font-weight:700}
+.tiles.c3 .tile small{display:none}
+.tiles.c3>.tile:nth-child(6n+1) i{background:#e3f4ec}.tiles.c3>.tile:nth-child(6n+2) i{background:#e6edfb}.tiles.c3>.tile:nth-child(6n+3) i{background:#fde7e5}.tiles.c3>.tile:nth-child(6n+4) i{background:#fff3d0}.tiles.c3>.tile:nth-child(6n+5) i{background:#efe6fa}.tiles.c3>.tile:nth-child(6n) i{background:#dff3f6}
+.viewtog{display:flex;gap:6px;margin:0 0 10px;justify-content:flex-end}.viewtog button{border:1px solid #cfe0d6;background:#fff;color:#0B5D3B;border-radius:99px;padding:4px 12px;font-size:12px;font-weight:700;cursor:pointer}.viewtog button.on{background:#0B5D3B;color:#fff}
+.srch{position:relative}.srch input{padding-left:36px}.srch svg{position:absolute;left:11px;top:50%;margin-top:-8px;width:16px;height:16px;fill:none;stroke:#7a868d;stroke-width:2;stroke-linecap:round}
+</style>
 </head>
 <body>
 <div id="login" class="screen hidden">
@@ -154,7 +188,7 @@ html.dk{filter:invert(1) hue-rotate(180deg);background:#fff}html.dk img,html.dk 
   </form>
 </div>
 <div id="app" class="hidden">
-  <header class="top"><div class="brand"><span class="logo" id="hLogo">🕌</span><div><b id="hName">মাদ্রাসা</b><small id="hSub"></small></div></div><button class="ico" data-a="go" data-v="settings" title="সেটিংস">⚙</button></header>
+  <header class="top"><button class="ico hidden" id="hBack" data-a="back" title="পেছনে">←</button><div class="brand"><span class="logo" id="hLogo">🕌</span><div><b id="hName">মাদ্রাসা</b><small id="hSub"></small></div></div><button class="ico" data-a="go" data-v="settings" title="সেটিংস">⚙</button></header>
   <nav class="nav" id="nav"></nav>
   <main id="main"></main>
 </div>
@@ -693,7 +727,7 @@ function reportRun(k){
 }
 
 /* ---------- navigation ---------- */
-var NAV=[['home','🏠','হোম'],['students','👨‍🎓','ছাত্র'],['att','🗓️','হাজিরা'],['fees','💰','বেতন'],['exams','📝','ফলাফল'],['more','☰','আরও']];
+var NAV=[['home','<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>','হোম'],['students','<svg viewBox="0 0 24 24"><path d="M22 9L12 4 2 9l10 5 10-5z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/></svg>','ছাত্র'],['att','<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>','হাজিরা'],['fees','<svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h13v3"/><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M16 14h2"/></svg>','বেতন'],['exams','<svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>','ফলাফল'],['more','<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>','আরও']];
 var MORE=['more','fp','mins','qp','tlogin','hw','rem','tchk','duties','halldu','troutine','seat','evals','audit','donors','staff','promote','cash','notices','people','payreq','publish','reports','satt','leaves','routine','holidays','docs'];
 var VST=[],SENT=false;
 function sent(){if(!SENT){try{history.pushState({s:1},'');SENT=true}catch(e){}}}
@@ -708,7 +742,7 @@ try{history.replaceState({s:0},'')}catch(e){}
 function render(){
   if(!ready)return;
   $('#hName').textContent=cfg().name;$('#hSub').textContent=(cfg().est?'স্থাপিত '+bn(cfg().est)+'ইং • ':'')+(cfg().session?'শিক্ষাবর্ষ '+bn(cfg().session):'')+(FB?'':' • ডেমো মোড');
-  document.title=cfg().name+' — ম্যানেজমেন্ট';
+  document.title=cfg().name+' — ম্যানেজমেন্ট';try{$('#hBack').classList.toggle('hidden',UI.view==='home')}catch(e){}
   $('#nav').innerHTML=NAV.filter(function(n){return!(roleCo()&&CO_BLOCK.indexOf(n[0])>=0)}).map(function(n){var on=UI.view===n[0]||(n[0]==='more'&&MORE.indexOf(UI.view)>=0);return'<button class="'+(on?'on':'')+'" data-a="go" data-v="'+n[0]+'"><i>'+n[1]+'</i>'+n[2]+'</button>'}).join('');
   if(roleCo()&&CO_BLOCK.indexOf(UI.view)>=0){UI.view='home'}
   var V={home:vHome,students:vStudents,att:vAtt,fees:vFees,exams:vExams,cash:vCash,more:vMore,donors:vDonors,staff:vStaff,promote:vPromote,settings:vSettings,duties:vDuties,halldu:vHall,troutine:vTR,seat:vSeat,evals:vEvals,audit:vAudit,tlogin:vTlogin,hw:vHw,rem:vRem,tchk:vTchk,fp:vFp,mins:vMins,qp:vQp,notices:vNotices,people:vPeople,payreq:vPayreq,publish:vPublish,reports:vReports,satt:vSatt,leaves:vLeaves,routine:vRoutine,holidays:vHolidays,docs:vDocs}[UI.view]||vHome;
@@ -733,14 +767,14 @@ function vHome(){
   var h='';
   if(!FB)h+='<div class="note">🧪 <b>ডেমো মোড:</b> তথ্য শুধু এই ব্রাউজারে সংরক্ষিত হচ্ছে। সব ডিভাইস থেকে চালাতে ও নিরাপদে রাখতে <a href="#" data-a="fbSetup" style="color:#0b6b4f;font-weight:700">Firebase সংযুক্ত করুন</a>।</div>';
   h+=bkBanner();h+=pExpBanner();
+  h+='<div class="qa"><button class="p" data-a="stForm"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>নতুন ছাত্র ভর্তি</button><button class="p" data-a="feeForm"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5h4a1.7 1.7 0 0 1 0 3.5h-3a1.7 1.7 0 0 0 0 3.5H15"/></svg>ফি আদায়</button><button class="s" data-a="go" data-v="exams"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>নম্বর এন্ট্রি / ফলাফল</button><button class="s" data-a="cashForm"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M8 8h7M8 12h7"/></svg>আয়-ব্যয় লিখুন</button></div>';
+  var cl=classNames().map(function(c){return'<div class="row"><div class="info"><b>'+esc(c)+'</b></div><span class="badge">'+bn(activeSts(c).length)+' জন</span></div>'}).join('');
+  h+='<div class="card clsc"><h3>👥 শ্রেণি অনুযায়ী ছাত্র</h3>'+(cl||'<div class="empty">সেটিংসে শ্রেণি যুক্ত করুন</div>')+'</div>';
   h+=bannerBox(cfg().banners,true);
   h+='<div class="pg">আসসালামু আলাইকুম 👋</div>';
   h+='<div class="grid g4"><div class="stat"><small>মোট ছাত্র</small><b>'+bn(sts.length)+'</b></div><div class="stat"><small>এই মাসে আদায়</small><b>'+money(feesIn(cur))+'</b></div><div class="stat red"><small>মোট বকেয়া ('+bn(nd)+' জন)</small><b>'+money(td)+'</b></div><div class="stat gold"><small>এই মাসের উদ্বৃত্ত</small><b>'+money(inM-outM)+'</b></div></div>';
   h+='<div class="grid g4" style="margin-top:12px"><div class="stat"><small>শিক্ষক-কর্মচারী</small><b>'+bn(S.staff.filter(function(x){return x.status!=='left'}).length)+' জন</b></div><div class="stat"><small>দাতা/সদস্য</small><b>'+bn(S.donors.length)+' জন</b></div><div class="stat"><small>এই মাসে দান</small><b>'+money(donsIn(cur))+'</b></div><div class="stat red"><small>এই মাসের ব্যয়</small><b>'+money(outM)+'</b></div></div>';
   h+='<div class="card" style="margin-top:12px"><h3>🗓️ আজকের হাজিরা</h3>'+(aMarked?'<div>উপস্থিত <b style="color:#0b6b4f">'+bn(aP)+'</b> • অনুপস্থিত <b style="color:#c0392b">'+bn(aA)+'</b> • ছুটি <b>'+bn(aL)+'</b> (মোট '+bn(aMarked)+' জনের মধ্যে)</div>':'<div style="color:#4a555c">আজ এখনও হাজিরা গ্রহণ করা হয়নি।</div>')+'<div style="margin-top:8px"><button class="btn sm" data-a="go" data-v="att">হাজিরা গ্রহণ করুন</button></div></div>';
-  h+='<div class="grid g2" style="margin:12px 0"><button class="btn" data-a="stForm">➕ নতুন ছাত্র ভর্তি</button><button class="btn" data-a="feeForm">💰 ফি আদায়</button><button class="btn sec" data-a="go" data-v="exams">📝 নম্বর এন্ট্রি / ফলাফল</button><button class="btn sec" data-a="cashForm">📒 আয়-ব্যয় লিখুন</button></div>';
-  var cl=classNames().map(function(c){return'<div class="row"><div class="info"><b>'+esc(c)+'</b></div><span class="badge">'+bn(activeSts(c).length)+' জন</span></div>'}).join('');
-  h+='<div class="card"><h3>শ্রেণি অনুযায়ী ছাত্র</h3>'+(cl||'<div class="empty">সেটিংসে শ্রেণি যুক্ত করুন</div>')+'</div>';
   h+=viewTools();
   var rp=S.payments.slice().sort(function(a,b){return String(b.date+b.ts).localeCompare(String(a.date+a.ts))}).slice(0,5);
   h+='<div class="card"><h3>সর্বশেষ আদায়</h3>'+(rp.length?rp.map(payRow).join(''):'<div class="empty">এখনও কোনো আদায় নেই</div>')+'</div>';
@@ -763,7 +797,7 @@ function clsFixBox(){var m=clsMismatch(),k=Object.keys(m);if(!k.length)return'';
 function clsFix(i){var m=clsMismatch(),k=Object.keys(m)[+i],t=$('#cm_'+i)&&$('#cm_'+i).value;if(k===undefined||!t)return;
   ask(bn(m[k].length)+' জন ছাত্রের শ্রেণি "'+k+'" থেকে বদলে "'+t+'" করবেন?','হ্যাঁ, বদলান',function(){Promise.all(m[k].map(function(s){return put('students',Object.assign(clean(s),{cls:t}))})).then(function(){toast('✅ শ্রেণি ঠিক হয়েছে');render()})})}
 function vStudents(){
-  return'<div class="pg">👨‍🎓 ছাত্র তালিকা ও ভর্তি</div>'+drBox()+'<div class="bar"><input class="grow" id="sq" placeholder="নাম / ভর্তি নং / পিতার নাম / ফোন / রোল" value="'+esc(UI.sq)+'"><select id="sc" style="width:auto">'+clsOpts(UI.sc,1)+'</select><select id="sg" style="width:auto"><option value="">ছাত্র+ছাত্রী</option><option value="ছাত্র"'+(UI.sg==='ছাত্র'?' selected':'')+'>শুধু ছাত্র</option><option value="ছাত্রী"'+(UI.sg==='ছাত্রী'?' selected':'')+'>শুধু ছাত্রী</option></select><select id="ss" style="width:auto"><option value="active"'+(UI.ss==='active'?' selected':'')+'>সক্রিয়</option><option value="left"'+(UI.ss==='left'?' selected':'')+'>ছেড়ে গিয়েছে</option><option value="all"'+(UI.ss==='all'?' selected':'')+'>সব</option></select><button class="btn" data-a="stForm">➕ নতুন ছাত্র</button><button class="btn sec" data-a="stCsv">📥 Excel</button></div>'+clsFixBox()+'<div class="card" id="sList">'+stList()+'</div><div style="color:#4a555c;font-size:13px;text-align:center">মোট '+bn(S.students.length)+' জন (সক্রিয় '+bn(activeSts().length)+') • ছাত্র '+bn(activeSts().filter(function(x){return x.gender==='ছাত্র'}).length)+' • ছাত্রী '+bn(activeSts().filter(function(x){return x.gender==='ছাত্রী'}).length)+'</div>';
+  return'<div class="pg">👨‍🎓 ছাত্র তালিকা ও ভর্তি</div>'+drBox()+'<div class="bar"><div class="srch grow"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="sq" placeholder="নাম / ভর্তি নং / পিতা" value="'+esc(UI.sq)+'"></div><select id="sc" style="width:auto">'+clsOpts(UI.sc,1)+'</select><select id="sg" style="width:auto"><option value="">ছাত্র+ছাত্রী</option><option value="ছাত্র"'+(UI.sg==='ছাত্র'?' selected':'')+'>শুধু ছাত্র</option><option value="ছাত্রী"'+(UI.sg==='ছাত্রী'?' selected':'')+'>শুধু ছাত্রী</option></select><select id="ss" style="width:auto"><option value="active"'+(UI.ss==='active'?' selected':'')+'>সক্রিয়</option><option value="left"'+(UI.ss==='left'?' selected':'')+'>ছেড়ে গিয়েছে</option><option value="all"'+(UI.ss==='all'?' selected':'')+'>সব</option></select><button class="btn" data-a="stForm">➕ নতুন ছাত্র</button><button class="btn sec" data-a="stCsv">📥 Excel</button></div>'+clsFixBox()+'<div class="card" id="sList">'+stList()+'</div><div style="color:#4a555c;font-size:13px;text-align:center">মোট '+bn(S.students.length)+' জন (সক্রিয় '+bn(activeSts().length)+') • ছাত্র '+bn(activeSts().filter(function(x){return x.gender==='ছাত্র'}).length)+' • ছাত্রী '+bn(activeSts().filter(function(x){return x.gender==='ছাত্রী'}).length)+'</div>';
 }
 function nextAdm(){var m=0;S.students.forEach(function(s){var n=parseInt(String(s.admNo||'').replace(/\D/g,''),10);if(n>m)m=n});return String(m+1)}
 function pxIn(id,lab,v,ph,ty){return'<div><label>'+lab+'</label><input id="'+id+'"'+(ty?' type="'+ty+'"':'')+(ph?' placeholder="'+ph+'"':'')+' value="'+esc(v||'')+'"></div>'}
@@ -1361,10 +1395,11 @@ function qpSet(id,st){var x=(S.qpaper||[]).filter(function(z){return z.id===id})
 function roleCo(){var em=(curUser&&curUser.email||'').toLowerCase(),l=String(cfg().coEmails||'').toLowerCase().split(/[,\s]+/).filter(Boolean);return l.indexOf(em)>=0}
 var CO_BLOCK=['cash','payreq','settings','audit','promote','staff','fees','donors','publish','evals'];
 /* ---------- MORE MENU ---------- */
+var MV=0;try{MV=+localStorage.getItem('mad_mv')||0}catch(e){}
 function vMore(){
   var T=[['fp','🖐','ফিঙ্গারপ্রিন্ট মেশিন','মেশিন থেকে হাজিরা আমদানি'],['mins','📑','সভার কার্যবিবরণী','সভা, সিদ্ধান্ত ও দায়িত্ব'],['qp','🔒','প্রশ্নপত্র ব্যবস্থাপনা','গোপনে জমা ও অনুমোদন'],['donors','🤝','দাতা / সদস্য','সদস্য তালিকা, দান ও রসিদ'],['staff','👨‍🏫','শিক্ষক-কর্মচারী','তালিকা ও বেতন প্রদান'],['cash','📒','আয়-ব্যয় হিসাব','মাসিক ক্যাশবুক'],['promote','🎓','শ্রেণি উত্তরণ ও শিক্ষাবর্ষ পরিবর্তন','নতুন শিক্ষাবর্ষে ছাত্র উন্নীত করুন'],['notices','📢','নোটিশ বোর্ড','অভিভাবকদের জন্য নোটিশ'],['people','🏛️','কমিটি ও উপদেষ্টা','নাম, পদবি ও ছবি'],['payreq','💳','অনলাইন অর্থ প্রদান','অনুরোধ'+(pendN()?' ('+bn(pendN())+' নতুন)':'')],['publish','🌐','পাবলিক পাতা','অভিভাবক কোড ও ফলাফল প্রকাশ'],['reports','📘','রেজিস্টার ও রিপোর্ট','ভর্তি রেজিস্টার, তালিকা, আইডি কার্ড'],['satt','🗓️','শিক্ষক-কর্মচারী হাজিরা','দৈনিক হাজিরা ও মাসিক প্রতিবেদন'],['leaves','🏖️','ছুটির আবেদন','শিক্ষক-কর্মচারীর ছুটি ও অনুমোদন'],['routine','🕘','ক্লাস রুটিন','শ্রেণিভিত্তিক পাঠদান রুটিন'],['holidays','📅','ছুটির তালিকা','মাদ্রাসার বন্ধ ও ছুটির দিন'],['docs','🗂️','প্রশাসনিক নথিপত্র','নিয়োগপত্র, সনদ, চিঠি, নথি'],['duties','📋','দায়িত্ব বণ্টন','শিক্ষক-কর্মচারীর কাজ ও রিপোর্ট'],['halldu','📝','হল ডিউটি রুটিন','পরীক্ষার কক্ষ ও দায়িত্ব'],['troutine','👨‍🏫','শিক্ষকভিত্তিক রুটিন','প্রতি শিক্ষকের সাপ্তাহিক রুটিন'],['seat','🪑','কক্ষ ও আসন বিন্যাস','পরীক্ষার সিট প্ল্যান'],['evals','⭐','কর্মদক্ষতা মূল্যায়ন','শিক্ষক-কর্মচারী মূল্যায়ন'],['hw','📚','হোমওয়ার্ক ও ক্লাস নোটিশ','শিক্ষকদের দেওয়া কাজ'],['rem','💬','শিক্ষার্থী পর্যবেক্ষণ ও আচরণ রেকর্ড','শিক্ষকদের মন্তব্য ও আচরণ রেকর্ড'],['tchk','🕒','শিক্ষকের চেক-ইন','পোর্টালের উপস্থিতি → হাজিরা'],['tlogin','🔐','শিক্ষক লগইন','শিক্ষকদের নিজস্ব পোর্টাল সংযুক্তি'],['audit','🕵️','পরিবর্তনের রেকর্ড','কে কখন কী পরিবর্তন করেছেন'],['settings','⚙','সেটিংস','নাম, শ্রেণি, ফি, ব্যাকআপ']];
   if(roleCo())T=T.filter(function(t){return CO_BLOCK.indexOf(t[0])<0});
-  return'<div class="pg">☰ আরও বিভাগ</div>'+(roleCo()?'<div class="note">আপনি সহ-সুপার হিসেবে ঢুকেছেন — হিসাব, বেতন ও সেটিংস সুপারের জন্য সংরক্ষিত।</div>':'')+'<div class="tiles">'+T.map(function(t){return'<button class="tile" data-a="go" data-v="'+t[0]+'"><i>'+t[1]+'</i><b>'+t[2]+'</b><small>'+t[3]+'</small></button>'}).join('')+'</div><div style="text-align:center;color:#7a868d;font-size:12px;margin-top:14px">অ্যাপ সংস্করণ: ২০২৬-১১-২৯ (পিডিএফ পাতা-ভাগ ঠিক)</div>';
+  return'<div class="pg">☰ আরও বিভাগ</div>'+(roleCo()?'<div class="note">আপনি সহ-সুপার হিসেবে ঢুকেছেন — হিসাব, বেতন ও সেটিংস সুপারের জন্য সংরক্ষিত।</div>':'')+'<div class="viewtog"><button class="'+(MV?'':'on')+'" data-a="mview" data-v="0">⊞ ছোট গ্রিড</button><button class="'+(MV?'on':'')+'" data-a="mview" data-v="1">▦ বিস্তারিত</button></div><div class="tiles'+(MV?'':' c3')+'">'+T.map(function(t){return'<button class="tile" data-a="go" data-v="'+t[0]+'"><i>'+t[1]+'</i><b>'+t[2]+'</b><small>'+t[3]+'</small></button>'}).join('')+'</div><div style="text-align:center;color:#7a868d;font-size:12px;margin-top:14px">অ্যাপ সংস্করণ: ২০২৬-১১-২৯ (পিডিএফ পাতা-ভাগ ঠিক)</div>';
 }
 
 
@@ -2115,7 +2150,7 @@ document.addEventListener('click',function(e){
     case'copy':copyTxt(v);break;
     case'pubOpen':pubShow();break;case'pubBack':pubHide();break;case'pubTab':PUB.tab=v;PUB.done=false;pubRender();window.scrollTo(0,0);break;case'pubFind':pubFind();break;case'pubPay':pubPay();break;
     case'close':closeModal();break;
-    case'back':backNow();break;case'stMore':UI.slim=(UI.slim||100)+200;render();break;
+    case'back':backNow();break;case'mview':MV=+t.dataset.v||0;try{localStorage.setItem('mad_mv',MV)}catch(e){}render();break;case'stMore':UI.slim=(UI.slim||100)+200;render();break;
     case'minForm':minForm(id);break;case'minSave':minSave();break;case'minPrint':minPrint(id);break;case'minAll':minAll();break;case'minDel':ask('এই সভার লেখা মুছবেন?','মুছুন',function(){del('minutes',id);toast('মুছে ফেলা হয়েছে')});break;case'qpForm':qpForm();break;case'qpSave':qpSave();break;case'qpOk':qpSet(id,'approved');break;case'qpRev':qpSet(id,'revise');break;case'qpDel':ask('এই অনুরোধ মুছবেন?','মুছুন',function(){del('qpaper',id);toast('মুছে ফেলা হয়েছে')});break;
     case'stNext':stStep(Math.min(4,(UI.stp||1)+1));break;case'stPrev':stStep(Math.max(1,(UI.stp||1)-1));break;case'stDraft':stDraft();break;case'drDel':ask('এই খসড়া মুছবেন?','মুছুন',function(){del('admdraft',id);closeModal();toast('মুছে ফেলা হয়েছে')});break;
     case'go':closeModal();go(v);break;
