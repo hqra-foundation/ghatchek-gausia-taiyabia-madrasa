@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b6b4f"><title>শিক্ষক পোর্টাল</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap');
+:root{--g:#0b6b4f;--bg:#eef6f2;--ln:#d6e5dd;--mu:#667a72}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);font-family:'Noto Sans Bengali',system-ui,sans-serif;font-size:15px;color:#17332b}
+#app{max-width:560px;margin:0 auto;padding-bottom:76px;min-height:100vh}
+header{background:var(--g);color:#fff;padding:12px 14px;position:sticky;top:0;z-index:5}header b{font-size:17px;display:block}header small{opacity:.85}
+.card{background:#fff;border-radius:14px;padding:13px;margin:10px 12px;box-shadow:0 2px 6px rgba(0,60,40,.07)}
+.row{padding:9px 0;border-bottom:1px solid var(--ln)}.row:last-child{border:0}.row small{display:block;color:var(--mu);font-size:12.5px}
+label{display:block;font-size:12.5px;color:var(--mu);margin:10px 0 4px}
+input,select,textarea{width:100%;padding:11px;border:1.5px solid var(--ln);border-radius:11px;font:inherit}
+.btn{display:block;width:100%;border:0;border-radius:12px;background:var(--g);color:#fff;padding:12px;font:700 15.5px inherit;font-family:inherit;margin-top:12px;cursor:pointer}.btn.s{background:#e1f0e9;color:var(--g)}.btn.r{background:#c0392b}.btn.sm{display:inline-block;width:auto;padding:6px 12px;font-size:13px;margin:0}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--ln);display:flex;justify-content:center}
+nav div{display:flex;max-width:560px;width:100%}nav button{flex:1;border:0;background:none;padding:7px 0 6px;font:500 11px inherit;font-family:inherit;color:var(--mu)}nav button i{display:block;font-style:normal;font-size:19px}nav button.on{color:var(--g);font-weight:700}
+.bd{display:inline-block;border-radius:8px;padding:1px 8px;font-size:11.5px;font-weight:600;background:#d9f3e5;color:#13794a}.bd.p{background:#fff1d6;color:#a76a00}.bd.x{background:#fde0de;color:#b02a24}
+.seg{display:flex;gap:4px}.sg{border:1.5px solid var(--ln);background:#fff;border-radius:9px;padding:6px 0;width:34px;font:600 13px inherit;font-family:inherit;color:var(--mu)}.sg.p.on{background:#d9f3e5;border-color:#1a9d5c;color:#13794a}.sg.a.on{background:#fde0de;border-color:#d8453f;color:#b02a24}.sg.l.on{background:#fff1d6;border-color:#e0961b;color:#a76a00}
+.empty{text-align:center;color:var(--mu);padding:22px}.note{background:#fff7e0;border:1px solid #f1dc9c;border-radius:12px;padding:10px 12px;margin:10px 12px;font-size:13.5px}
+#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#17332b;color:#fff;padding:10px 16px;border-radius:12px;display:none;z-index:9;max-width:90%}
+.auth{padding:30px 18px;max-width:430px;margin:0 auto}.auth h2{text-align:center;color:var(--g)}
+.st{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 12px}.st div{background:#fff;border-radius:12px;padding:10px}.st small{color:var(--mu);display:block}.st b{font-size:18px;color:var(--g)}
+</style></head><body>
+<div id="app"></div><div id="toast"></div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+(function(){
+var CFG={apiKey:"AIzaSyBB70nzXlVkuUbDW9nFV1YHjdJjrhkfjdg",authDomain:"ghatchek-madrasa.firebaseapp.com",projectId:"ghatchek-madrasa",storageBucket:"ghatchek-madrasa.firebasestorage.app",messagingSenderId:"102852571949",appId:"1:102852571949:web:ecfcd62c2649125ff399a4"};
+var DOM='@teacher.madrasa.app',BND='০১২৩৪৫৬৭৮৯';
+var $=function(s){return document.querySelector(s)};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var bn=function(s){return String(s).replace(/\d/g,function(d){return BND[d]})};
+var num=function(v){var n=parseFloat(String(v).replace(/[০-৯]/g,function(d){return BND.indexOf(d)}).replace(/,/g,''));return isNaN(n)?0:n};
+var money=function(n){return'৳ '+bn(Math.round(num(n)*100)/100)};
+var fdate=function(i){if(!i)return'';var a=String(i).split('-');return bn(a[2]+'/'+a[1]+'/'+a[0])};
+var today=function(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+var MN=['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+var mlab=function(m){var a=String(m||'').split('-');return a[1]?MN[+a[1]-1]+' '+bn(a[0]):''};
+var DAYS=['শনিবার','রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার'];
+var LVT=['নৈমিত্তিক ছুটি','অসুস্থতাজনিত ছুটি','অর্জিত ছুটি','মাতৃত্বকালীন ছুটি','বিনা বেতনে ছুটি','বিশেষ ছুটি','অন্যান্য'],LVQ={'নৈমিত্তিক ছুটি':10,'অসুস্থতাজনিত ছুটি':14,'অর্জিত ছুটি':30};
+function toast(m){var t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(function(){t.style.display='none'},3000)}
+var EXS=[],HW=[],REM=[],TC=null,MX='',MS=0,CK='',CL='',CT='',CKD=false,CLS=[],AC='',AD=today(),DRAFT={},auth,fs,base,U=null,SID='',D={sts:[],att:[],me:null,leaves:[],duties:[],routine:[],evals:[],cash:[],hd:{sup:[],asst:[],insp:[],insps:[]},notices:[]},page='home',reg=false,unsubs=[],stat='';
+function days(a,b){return Math.max(1,Math.round((new Date(b||a)-new Date(a))/864e5)+1)}
+function col(n){return base.collection(n)}
+function watch(q,f){unsubs.push(q.onSnapshot(function(s){f(s.docs.map(function(d){return d.data()}));render()},function(e){toast('তথ্য পড়া যাচ্ছে না ('+(e.code||'')+')')}))}
+function start(){
+  firebase.initializeApp(CFG);auth=firebase.auth();fs=firebase.firestore();base=fs.collection('madrasa').doc('main');
+  auth.onAuthStateChanged(function(u){unsubs.forEach(function(f){try{f()}catch(e){}});unsubs=[];U=u;SID='';stat='';page='home';
+    if(!u){render();return}
+    base.collection('tlink').doc(u.uid).get().then(function(s){if(s.exists){SID=s.data().sid;CLS=s.data().cls||[];AC=CLS[0]||'';listen()}else stat='wait';render()}).catch(function(e){stat='err';render()});
+  });
+}
+function listen(){
+  base.collection('staff').doc(SID).get().then(function(s){D.me=s.exists?s.data():null;render()}).catch(function(){});
+  watch(col('leaves').where('sid','==',SID),function(l){D.leaves=l.sort(function(a,b){return String(b.from).localeCompare(String(a.from))})});
+  watch(col('duties').where('sid','==',SID),function(l){D.duties=l});
+  watch(col('routine').where('tid','==',SID),function(l){D.routine=l});
+  watch(col('evals').where('sid','==',SID),function(l){D.evals=l.sort(function(a,b){return String(b.month).localeCompare(String(a.month))})});
+  watch(col('cash').where('stf','==',SID),function(l){D.cash=l.sort(function(a,b){return String(b.date).localeCompare(String(a.date))})});
+  ['sup','asst','insp'].forEach(function(k){watch(col('halldu').where(k,'==',SID),function(l){D.hd[k]=l})});watch(col('halldu').where('insps','array-contains',SID),function(l){D.hd.insps=l});
+  CLS.forEach(function(c){watch(col('students').where('cls','==',c),function(l){D.sts=D.sts.filter(function(x){return x.cls!==c}).concat(l)});watch(col('attendance').where('cls','==',c),function(l){D.att=D.att.filter(function(x){return x.cls!==c}).concat(l)})});
+  CLS.forEach(function(c){watch(col('exams').where('cls','==',c),function(l){EXS=EXS.filter(function(x){return x.cls!==c}).concat(l)});watch(col('homework').where('cls','==',c),function(l){HW=HW.filter(function(x){return x.cls!==c}).concat(l)});watch(col('remarks').where('cls','==',c),function(l){REM=REM.filter(function(x){return x.cls!==c}).concat(l)})});
+  watch(col('tcheck').where('sid','==',SID),function(l){TC=l});
+  watch(col('qpaper').where('tid','==',SID),function(l){QP=l});
+  watch(col('tfix').where('sid','==',SID),function(l){TF=l.sort(function(a,b){return b.ts-a.ts})});
+  watch(col('notices'),function(l){D.notices=l.sort(function(a,b){return String(b.date).localeCompare(String(a.date))})});
+}
+function used(t,y){var n=0;D.leaves.forEach(function(x){if(x.type===t&&x.status==='ok'&&String(x.from).slice(0,4)===y)n+=num(x.days)||1});return n}
+function hallList(){var m={};['sup','asst','insp','insps'].forEach(function(k){D.hd[k].forEach(function(x){m[x.id]=Object.assign({},x,{role:{sup:'হল সুপার',asst:'সহকারী হল সুপার',insp:'কক্ষ পরিদর্শক',insps:'কক্ষ পরিদর্শক'}[k]})})});return Object.keys(m).map(function(k){return m[k]}).sort(function(a,b){return String(a.date).localeCompare(String(b.date))})}
+function authV(){
+  return'<div class="auth"><h2>👨‍🏫 শিক্ষক পোর্টাল</h2><p style="text-align:center;color:var(--mu);margin-top:-8px">'+(reg?'নতুন অ্যাকাউন্ট':'লগইন')+'</p>'+(reg?'<label>আপনার নাম</label><input id="aN">':'')+'<label>মোবাইল নম্বর</label><input id="aM" inputmode="tel" maxlength="11" placeholder="01XXXXXXXXX"><label>পিন (৬ সংখ্যা)</label><input id="aP" type="password" inputmode="numeric" maxlength="6">'+(reg?'<label>পিন আবার</label><input id="aP2" type="password" inputmode="numeric" maxlength="6">':'')+'<button class="btn" data-a="'+(reg?'doReg':'doIn')+'">'+(reg?'অ্যাকাউন্ট খুলুন':'লগইন')+'</button><button class="btn s" data-a="tog">'+(reg?'আগে থেকে অ্যাকাউন্ট আছে? লগইন':'নতুন অ্যাকাউন্ট খুলুন')+'</button>'+(reg?'<div class="note" style="margin:14px 0 0">অ্যাকাউন্ট খোলার পর মাদ্রাসার অ্যাডমিন আপনাকে আপনার শিক্ষক-প্রোফাইলের সাথে যুক্ত করলে সব তথ্য দেখতে পাবেন। রেজিস্ট্রেশনে মাদ্রাসায় দেওয়া মোবাইল নম্বরই ব্যবহার করুন।</div>':'')+'</div>';
+}
+function render(){
+  var a=$('#app');if(!a)return;
+  var fid=document.activeElement&&document.activeElement.id,fv=document.activeElement&&document.activeElement.value;
+  if(!CFG){a.innerHTML='<div class="empty">Firebase সেটিং পাওয়া যায়নি</div>';return}
+  if(!U){a.innerHTML=authV();return}
+  if(!SID){a.innerHTML='<header><b>শিক্ষক পোর্টাল</b></header><div class="card"><b>'+(stat==='err'?'তথ্য পড়া যায়নি':'অ্যাডমিনের সংযুক্তির অপেক্ষায়')+'</b><div class="row" style="border:0">'+(stat==='err'?'ইন্টারনেট বা নিরাপত্তা রুলস যাচাই করুন।':'আপনার অনুরোধ অ্যাডমিনের কাছে পৌঁছেছে। তিনি আপনাকে শিক্ষক-প্রোফাইলের সাথে যুক্ত করলে এই পাতায় আপনার সব তথ্য দেখা যাবে।')+'</div></div><div style="padding:0 12px"><button class="btn s" data-a="out">লগ আউট</button></div>';return}
+  var me=D.me||{},P={home:vHome,att:vAtt,marks:vMarks,cls:vCls,leave:vLeave,fix:vFix,qp:vQp,duty:vDuty,routine:vRoutine,pay:vPay,me:vMe}[page]||vHome;
+  var T=[['home','🏠','হোম'],['att','🗓️','হাজিরা'],['marks','📝','নম্বর'],['cls','📚','শ্রেণি'],['me','👤','আমি']],inNav=T.some(function(x){return x[0]===page});
+  a.innerHTML='<header style="display:flex;gap:10px;align-items:center">'+(inNav?'':'<button data-a="pg" data-v="home" style="background:none;border:0;color:#fff;font-size:24px">←</button>')+'<div><b>'+esc(me.name||'শিক্ষক পোর্টাল')+'</b><small>'+esc(me.role||'')+'</small></div></header>'+P()+'<nav><div>'+T.map(function(t){return'<button class="'+(page===t[0]?'on':'')+'" data-a="pg" data-v="'+t[0]+'"><i>'+t[1]+'</i>'+t[2]+'</button>'}).join('')+'</div></nav>';
+  if(fid&&$('#'+fid)&&$('#'+fid).tagName!=='SELECT'){var e=$('#'+fid);e.focus()}
+}
+function vHome(){
+  var t=today(),y=t.slice(0,4),pl=D.leaves.filter(function(x){return x.status==='pending'}).length,od=D.duties.filter(function(x){return x.status!=='সম্পন্ন'&&x.status!=='বাতিল'}),uh=hallList().filter(function(x){return x.date>=t});
+  return ckCard()+'<div class="st" style="grid-template-columns:repeat(4,1fr)"><button class="btn s" style="margin:0;padding:14px 4px" data-a="pg" data-v="leave">🏖️<br>ছুটি</button><button class="btn s" style="margin:0;padding:14px 4px" data-a="pg" data-v="duty">📋<br>দায়িত্ব</button><button class="btn s" style="margin:0;padding:14px 4px" data-a="pg" data-v="routine">🕘<br>রুটিন</button><button class="btn s" style="margin:0;padding:14px 4px" data-a="pg" data-v="qp">🔒<br>প্রশ্নপত্র'+(QP.filter(function(x){return x.status==='requested'||x.status==='revise'}).length?' <b style="color:#c0392b">('+bn(QP.filter(function(x){return x.status==='requested'||x.status==='revise'}).length)+')</b>':'')+'</button></div><div class="st"><div><small>নৈমিত্তিক ছুটি অবশিষ্ট</small><b>'+bn(LVQ['নৈমিত্তিক ছুটি']-used('নৈমিত্তিক ছুটি',y))+' দিন</b></div><div><small>অপেক্ষমাণ আবেদন</small><b>'+bn(pl)+'টি</b></div><div><small>চলমান দায়িত্ব</small><b>'+bn(od.length)+'টি</b></div><div><small>আসন্ন হল ডিউটি</small><b>'+bn(uh.length)+'টি</b></div></div>'+
+  (uh.length?'<div class="card"><b>📝 আসন্ন হল ডিউটি</b>'+uh.slice(0,3).map(function(x){return'<div class="row">'+fdate(x.date)+' • '+esc(x.time)+' • কক্ষ '+bn(esc(x.room))+'<small>'+esc(x.role)+' — '+esc(x.exam||'')+'</small></div>'}).join('')+'</div>':'')+
+  '<div class="card"><b>📢 নোটিশ</b>'+(D.notices.length?D.notices.slice(0,5).map(function(n){return'<div class="row"><b>'+esc(n.title)+'</b><small>'+fdate(n.date)+'</small><div style="font-size:13.5px;margin-top:3px">'+esc((n.body||'').slice(0,160))+'</div></div>'}).join(''):'<div class="empty">কোনো নোটিশ নেই</div>')+'</div>';
+}
+
+function actSts(){return D.sts.filter(function(s){return s.cls===AC&&s.status!=='left'}).sort(function(a,b){return(num(a.roll)||9999)-(num(b.roll)||9999)||String(a.name).localeCompare(String(b.name))})}
+function attId(){return AD+'_'+AC.replace(/\s+/g,'-')}
+function attRec(){return D.att.filter(function(r){return r.date===AD&&r.cls===AC})[0]}
+function vAtt(){
+  if(!CLS.length)return'<div class="note">আপনাকে এখনও কোনো শ্রেণির দায়িত্ব দেওয়া হয়নি। মাদ্রাসার অ্যাডমিন "শিক্ষক লগইন" থেকে আপনার শ্রেণি নির্ধারণ করলে এখানে ছাত্রদের হাজিরা নিতে পারবেন।</div>';
+  var sts=actSts(),rec=attRec(),k=AD+'|'+AC;
+  if(!DRAFT[k]){DRAFT[k]={};sts.forEach(function(s){DRAFT[k][s.id]=(rec&&rec.rec&&rec.rec[s.id])||'p'})}
+  var d=DRAFT[k];sts.forEach(function(s){if(!d[s.id])d[s.id]='p'});
+  var mon=AD.slice(0,7),ab={};D.att.forEach(function(r){if(r.cls===AC&&String(r.date).slice(0,7)===mon&&r.rec)Object.keys(r.rec).forEach(function(i){if(r.rec[i]==='a')ab[i]=(ab[i]||0)+1})});
+  var taken=D.att.filter(function(r){return r.cls===AC&&String(r.date).slice(0,7)===mon}).length;
+  var h='<div class="card"><b>🗓️ ছাত্রদের হাজিরা</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><label>শ্রেণি</label><select id="acs">'+CLS.map(function(c){return'<option'+(c===AC?' selected':'')+'>'+esc(c)+'</option>'}).join('')+'</select></div><div><label>তারিখ</label><input id="adt" type="date" value="'+AD+'" max="'+today()+'"></div></div></div>';
+  if(!sts.length)return h+'<div class="card empty">এই শ্রেণিতে কোনো ছাত্র পাওয়া যায়নি</div>';
+  h+='<div class="card"><div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><button class="btn sm s" data-a="allP">সবাই উপস্থিত</button><span id="attSum" style="flex:1;font-size:13px"></span><span class="bd '+(rec?'':'p')+'">'+(rec?'সংরক্ষিত ✅':'সংরক্ষণ বাকি')+'</span></div>'+
+   sts.map(function(s){return'<div class="row" style="display:flex;gap:8px;align-items:center"><div style="width:30px;font-weight:700;color:var(--g)">'+bn(s.roll||'-')+'</div><div style="flex:1"><b>'+esc(s.name)+'</b>'+(ab[s.id]?'<small>এ মাসে অনুপস্থিত '+bn(ab[s.id])+' দিন</small>':'')+'</div><div class="seg" data-sid="'+s.id+'"><button class="sg p'+(d[s.id]==='p'?' on':'')+'" data-a="att" data-v="p" data-id="'+s.id+'">উ</button><button class="sg a'+(d[s.id]==='a'?' on':'')+'" data-a="att" data-v="a" data-id="'+s.id+'">অ</button><button class="sg l'+(d[s.id]==='l'?' on':'')+'" data-a="att" data-v="l" data-id="'+s.id+'">ছু</button></div></div>'}).join('')+'<div style="font-size:12px;color:var(--mu);margin-top:6px">উ = উপস্থিত • অ = অনুপস্থিত • ছু = ছুটি • এ মাসে হাজিরা নেওয়া হয়েছে '+bn(taken)+' দিন</div></div><div style="padding:0 12px"><button class="btn" data-a="attSave">💾 হাজিরা সংরক্ষণ</button></div><div id="absL"></div>';
+  setTimeout(attSum,0);return h;
+}
+function attSum(){
+  var k=AD+'|'+AC,d=DRAFT[k];if(!d||!$('#attSum'))return;var p=0,a=0,l=0,ab=[];
+  actSts().forEach(function(s){var v=d[s.id]||'p';if(v==='p')p++;else if(v==='a'){a++;ab.push(s)}else l++});
+  $('#attSum').innerHTML='উপস্থিত <b style="color:#0b6b4f">'+bn(p)+'</b> • অনুপস্থিত <b style="color:#c0392b">'+bn(a)+'</b> • ছুটি <b>'+bn(l)+'</b>';
+  var L=$('#absL');if(L)L.innerHTML=ab.length?'<div class="card"><b>অনুপস্থিত — অভিভাবককে জানান</b>'+ab.map(function(s){var ph=s.fPh||s.phone||s.mPh||'';return'<div class="row" style="display:flex;align-items:center;gap:8px"><div style="flex:1">'+esc(s.name)+'<small>'+bn(esc(ph||'মোবাইল নেই'))+'</small></div>'+(ph?'<button class="btn sm s" data-a="waAbs" data-id="'+s.id+'">WhatsApp</button>':'')+'</div>'}).join('')+'</div>':'';
+}
+
+function tdate(v){if(!v)return null;if(v.toDate)return v.toDate();if(v.__ts)return new Date(v.__ts);return new Date(v)}
+function hm(d){if(!d)return'';var h=d.getHours(),ap=h>=12?'PM':'AM';h=h%12||12;return bn(h+':'+String(d.getMinutes()).padStart(2,'0'))+' '+ap}
+function ckCard(){
+  if(TC===null)return'';var td=today(),r=TC.filter(function(x){return x.date===td})[0];
+  var h='<div class="card"><b>🕒 আজকের উপস্থিতি (চেক-ইন)</b>';
+  if(!r)h+='<button class="btn" data-a="ckIn">✅ আমি এসেছি — চেক-ইন</button>';
+  else{h+='<div class="row" style="border:0">চেক-ইন: <b>'+hm(tdate(r.at))+'</b>'+(r.out?' • চেক-আউট: <b>'+hm(tdate(r.out))+'</b>':'')+'</div>'+(r.out?'':'<button class="btn s" data-a="ckOut">🚪 চেক-আউট (ছুটি হলে)</button>')}
+  h+='<button class="btn s" style="margin-top:8px" data-a="pg" data-v="fix">✏️ চেক-ইন/আউট সংশোধনের আবেদন</button>';
+  return h+'</div>';
+}
+/* ---- নম্বর এন্ট্রি ---- */
+function vMarks(){
+  if(!CLS.length)return'<div class="note">আপনাকে এখনও কোনো শ্রেণি দেওয়া হয়নি।</div>';
+  var ex=EXS.filter(function(x){return x.id===MX})[0]||null;
+  var h='<div class="card"><b>📝 পরীক্ষার নম্বর এন্ট্রি</b><label>পরীক্ষা</label><select id="mxs"><option value="">— বাছাই করুন —</option>'+EXS.slice().sort(function(a,b){return String(b.date||'').localeCompare(String(a.date||''))}).map(function(x){return'<option value="'+x.id+'"'+(x.id===MX?' selected':'')+'>'+esc(x.name)+' — '+esc(x.cls)+'</option>'}).join('')+'</select>';
+  if(!ex)return h+'</div>'+(EXS.length?'':'<div class="note">আপনার শ্রেণির কোনো পরীক্ষা তৈরি করা নেই। অ্যাডমিন পরীক্ষা তৈরি করলে এখানে আসবে।</div>');
+  if(MS>=ex.subjects.length)MS=0;var sb=ex.subjects[MS];
+  h+='<label>বিষয়</label><select id="mss">'+ex.subjects.map(function(x,i){return'<option value="'+i+'"'+(i===MS?' selected':'')+'>'+esc(x.n)+' (পূর্ণমান '+bn(x.full)+')</option>'}).join('')+'</select></div>';
+  var sts=D.sts.filter(function(s){return s.cls===ex.cls&&s.status!=='left'}).sort(function(a,b){return(num(a.roll)||9999)-(num(b.roll)||9999)});
+  h+='<div class="card">'+sts.map(function(s){var v=(ex.marks&&ex.marks[s.id]&&ex.marks[s.id][MS]);v=(v===undefined||v===null)?'':v;return'<div class="row" style="display:flex;align-items:center;gap:8px"><div style="width:28px;color:var(--g);font-weight:700">'+bn(s.roll||'-')+'</div><div style="flex:1">'+esc(s.name)+'</div><input class="mk" data-sid="'+s.id+'" inputmode="decimal" value="'+esc(v)+'" placeholder="—" style="width:84px;text-align:center"></div>'}).join('')+(sts.length?'':'<div class="empty">ছাত্র পাওয়া যায়নি</div>')+'</div><div style="padding:0 12px"><button class="btn" data-a="mkSave">💾 '+esc(sb.n)+' বিষয়ের নম্বর সংরক্ষণ</button></div>';
+  return h;
+}
+/* ---- শ্রেণি: হোমওয়ার্ক + মন্তব্য ---- */
+var RK=['পড়াশোনার অগ্রগতি','উপস্থিতি ও শৃঙ্খলা','ভালো কাজ','বিশেষ সমস্যা ও করণীয়','অভিভাবকের সঙ্গে যোগাযোগ','অন্যান্য'],RKH=['বিশেষ সমস্যা ও করণীয়','অভিভাবকের সঙ্গে যোগাযোগ'];
+function rkc(k){return/সতর্কতা|বিশেষ সমস্যা/.test(k)?'x':/প্রশংসা|ভালো কাজ/.test(k)?'':'p'}
+var TF=[],QP=[];
+function vCls(){
+  if(!CLS.length)return'<div class="note">আপনাকে এখনও কোনো শ্রেণি দেওয়া হয়নি।</div>';
+  if(!CL||CLS.indexOf(CL)<0)CL=CLS[0];
+  var sts=D.sts.filter(function(s){return s.cls===CL&&s.status!=='left'}).sort(function(a,b){return(num(a.roll)||9999)-(num(b.roll)||9999)});
+  var tb=CT||'hw';
+  var h='<div class="card"><label style="margin-top:0">শ্রেণি</label><select id="cls1">'+CLS.map(function(c){return'<option'+(c===CL?' selected':'')+'>'+esc(c)+'</option>'}).join('')+'</select><div style="display:flex;gap:8px;margin-top:10px"><button class="btn sm '+(tb==='hw'?'':'s')+'" data-a="ctab" data-v="hw" style="flex:1">📚 হোমওয়ার্ক / নোটিশ</button><button class="btn sm '+(tb==='rm'?'':'s')+'" data-a="ctab" data-v="rm" style="flex:1">💬 পর্যবেক্ষণ ও আচরণ</button></div></div>';
+  if(tb==='hw'){
+    h+='<div class="card"><b>➕ নতুন হোমওয়ার্ক / ক্লাস নোটিশ</b><label>বিষয়</label><input id="hwS" placeholder="যেমন: গণিত"><label>শিরোনাম *</label><input id="hwT"><label>বিবরণ</label><textarea id="hwB" rows="3"></textarea><label>জমার তারিখ (ঐচ্ছিক)</label><input id="hwD" type="date"><button class="btn" data-a="hwSave">প্রকাশ করুন</button></div><div class="card"><b>সাম্প্রতিক</b>'+(HW.filter(function(x){return x.cls===CL}).sort(function(a,b){return b.ts-a.ts}).slice(0,15).map(function(x){return'<div class="row"><b>'+esc(x.title)+'</b>'+(x.subject?' <span class="bd">'+esc(x.subject)+'</span>':'')+'<small>'+fdate(x.date)+' • '+esc(x.tname||'')+(x.due?' • জমা '+fdate(x.due):'')+'</small>'+(x.body?'<div style="font-size:13.5px;margin-top:3px">'+esc(x.body)+'</div>':'')+(x.sid===SID?'<button class="btn sm s" style="margin-top:6px" data-a="hwDel" data-id="'+x.id+'">মুছুন</button>':'')+'</div>'}).join('')||'<div class="empty">কিছু নেই</div>')+'</div>';
+  }else{
+    h+='<div class="card"><b>➕ শিক্ষার্থী পর্যবেক্ষণ / আচরণ রেকর্ড</b><label>ছাত্র *</label><select id="rmS"><option value="">— বাছাই —</option>'+sts.map(function(s){return'<option value="'+s.id+'">'+bn(s.roll||'-')+'. '+esc(s.name)+'</option>'}).join('')+'</select><label>ধরন</label><select id="rmK">'+RK.map(function(k){return'<option>'+k+'</option>'}).join('')+'</select><label>মন্তব্য *</label><textarea id="rmT" rows="3"></textarea><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="rmV" checked style="width:auto"> অভিভাবক দেখতে পাবেন</label><button class="btn" data-a="rmSave">সংরক্ষণ</button></div><div class="card"><b>সাম্প্রতিক পর্যবেক্ষণ</b>'+(REM.filter(function(x){return x.cls===CL}).sort(function(a,b){return b.ts-a.ts}).slice(0,20).map(function(x){return'<div class="row"><b>'+esc(x.stname)+'</b> <span class="bd '+rkc(x.kind)+'">'+esc(x.kind)+'</span><small>'+fdate(x.date)+' • '+esc(x.tname||'')+(x.vis===false?' • 🔒 অভিভাবক দেখবেন না':'')+'</small><div style="font-size:13.5px;margin-top:3px">'+esc(x.text)+'</div>'+(x.tid===SID?'<button class="btn sm s" style="margin-top:6px" data-a="rmDel" data-id="'+x.id+'">মুছুন</button>':'')+'</div>'}).join('')||'<div class="empty">কিছু নেই</div>')+'</div>';
+  }
+  return h;
+}
+function vLeave(){
+  var y=today().slice(0,4),B=Object.keys(LVQ).map(function(k){var u=used(k,y);return'<div><small>'+k.replace(' ছুটি','')+'</small><b>'+bn(LVQ[k]-u)+'</b> / '+bn(LVQ[k])+'</div>'}).join('');
+  var bd={pending:['অপেক্ষমাণ','p'],ok:['অনুমোদিত',''],no:['বাতিল','x'],cancelled:['নিজে বাতিল','x']};
+  return'<div class="st">'+B+'</div><div class="card"><b>➕ ছুটির আবেদন</b><label>ধরন</label><select id="lT">'+LVT.map(function(t){return'<option>'+t+'</option>'}).join('')+'</select><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><label>শুরু</label><input id="lF" type="date" value="'+today()+'"></div><div><label>শেষ</label><input id="lE" type="date"></div></div><label>কারণ</label><textarea id="lR" rows="2"></textarea><button class="btn" data-a="applyLv">আবেদন পাঠান</button></div><div class="card"><b>আমার আবেদনসমূহ</b>'+(D.leaves.length?D.leaves.map(function(x){var b=bd[x.status]||bd.pending;return'<div class="row"><b>'+esc(x.type)+' <span class="bd '+b[1]+'">'+b[0]+'</span></b><small>'+fdate(x.from)+(x.to&&x.to!==x.from?' – '+fdate(x.to):'')+' • '+bn(x.days||1)+' দিন</small>'+(x.status==='pending'?'<button class="btn sm s" style="margin-top:6px" data-a="cancelLv" data-id="'+x.id+'">বাতিল করুন</button>':'')+'</div>'}).join(''):'<div class="empty">কোনো আবেদন নেই</div>')+'</div>';
+}
+function vQp(){
+  var st={requested:['জমার অপেক্ষায়','p'],submitted:['জমা হয়েছে — অনুমোদনের অপেক্ষায়',''],approved:['অনুমোদিত ✅',''],revise:['সংশোধন চাওয়া হয়েছে','x']};
+  return'<div class="card"><b>🔒 প্রশ্নপত্র জমা</b><div style="font-size:13px;color:#667;margin:4px 0">এই তালিকা শুধু আপনি দেখতে পারেন। প্রশ্নপত্র Google Drive-এ রেখে লিংকটি (শেয়ার: "লিংক আছে এমন যে কেউ") এখানে দিন, অথবা নোটে লিখুন।</div></div>'+(QP.length?QP.slice().sort(function(a,b){return String(a.deadline||'').localeCompare(String(b.deadline||''))}).map(function(x){var b=st[x.status]||st.requested,ed=x.status==='requested'||x.status==='revise';return'<div class="card"><b>'+esc(x.subject)+' — '+esc(x.cls||'')+'</b> <span class="bd '+b[1]+'">'+b[0]+'</span><div style="font-size:13px;color:#667">'+esc(x.exam||'')+(x.deadline?' • শেষ তারিখ: '+fdate(x.deadline):'')+'</div>'+(x.remark?'<div style="color:#c0392b;font-size:13px">সুপারের মন্তব্য: '+esc(x.remark)+'</div>':'')+(ed?'<label>প্রশ্নপত্রের লিংক</label><input id="qpL_'+x.id+'" value="'+esc(x.link||'')+'" placeholder="https://drive.google.com/..."><label>নোট (ঐচ্ছিক)</label><textarea id="qpN_'+x.id+'" rows="2">'+esc(x.note||'')+'</textarea><button class="btn" data-a="qpSend" data-id="'+x.id+'">📤 জমা দিন</button>':(x.link?'<div style="font-size:13px">🔗 জমা দেওয়া লিংক আছে</div>':''))+'</div>'}).join(''):'<div class="card"><div class="empty">কোনো প্রশ্নপত্র চাওয়া হয়নি</div></div>');
+}
+function vFix(){
+  var bd={pending:['অপেক্ষমাণ','p'],ok:['অনুমোদিত',''],no:['বাতিল','x']};
+  return'<div class="card"><b>✏️ চেক-ইন/আউট সংশোধনের আবেদন</b><div style="font-size:13px;color:#667;margin:4px 0">চেক-ইন করতে ভুলে গেলে বা ভুল সময় হলে এখানে জানান। প্রধান অনুমোদন দিলে সময় ঠিক হবে।</div><label>তারিখ</label><input id="fxD" type="date" value="'+today()+'"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><label>সঠিক চেক-ইন সময়</label><input id="fxI" type="time"></div><div><label>সঠিক চেক-আউট সময়</label><input id="fxO" type="time"></div></div><label>কারণ *</label><textarea id="fxR" rows="2"></textarea><button class="btn" data-a="fixSend">আবেদন পাঠান</button></div><div class="card"><b>আমার আবেদনসমূহ</b>'+(TF.length?TF.map(function(x){var b=bd[x.status]||bd.pending;return'<div class="row"><b>'+fdate(x.date)+' <span class="bd '+b[1]+'">'+b[0]+'</span></b><small>ইন: '+esc(x.inT||'—')+' • আউট: '+esc(x.outT||'—')+'</small><small>'+esc(x.reason||'')+'</small></div>'}).join(''):'<div class="empty">কোনো আবেদন নেই</div>')+'</div>';
+}
+function vDuty(){
+  var h=hallList();
+  return'<div class="card"><b>📋 আমার দায়িত্ব</b>'+(D.duties.length?D.duties.sort(function(a,b){return String(b.given).localeCompare(String(a.given))}).map(function(x){return'<div class="row"><b>'+esc(x.title)+' <span class="bd '+(x.status==='সম্পন্ন'?'':'p')+'">'+esc(x.status||'চলমান')+'</span></b><small>'+esc(x.cat||'')+' • প্রদান '+fdate(x.given)+(x.due?' • শেষ '+fdate(x.due):'')+'</small>'+(x.report?'<small>📝 '+esc(x.report)+'</small>':'')+'</div>'}).join(''):'<div class="empty">কোনো দায়িত্ব নেই</div>')+'</div><div class="card"><b>📝 হল ডিউটি</b>'+(h.length?h.map(function(x){return'<div class="row">'+fdate(x.date)+' • '+esc(x.time)+' • কক্ষ '+bn(esc(x.room))+'<small>'+esc(x.role)+' — '+esc(x.exam||'')+' • '+esc(x.cls||'')+'</small>'+(x.sup===SID?(x.supOk?'<small>✔ আপনি নিশ্চিত করেছেন</small>':'<button class="btn sm" style="margin-top:6px" data-a="supOk" data-id="'+x.id+'">✔ সুপার হিসেবে দায়িত্ব নিশ্চিত করুন</button>'):'')+'</div>'}).join(''):'<div class="empty">কোনো হল ডিউটি নেই</div>')+'</div>';
+}
+function vRoutine(){
+  var any=DAYS.some(function(d){return D.routine.some(function(x){return x.day===d})});
+  return DAYS.map(function(d){var r=D.routine.filter(function(x){return x.day===d}).sort(function(a,b){return String(a.time).localeCompare(String(b.time))});return r.length?'<div class="card"><b>'+d+'</b>'+r.map(function(x){return'<div class="row">'+bn(esc(x.time))+'<small>'+esc(x.cls)+' — '+esc(x.subject)+'</small></div>'}).join('')+'</div>':''}).join('')||'<div class="card empty">আপনার নামে কোনো রুটিন নেই</div>';
+}
+function vPay(){
+  var me=D.me||{},ev=D.evals;
+  return'<div class="card"><b>💰 বেতন</b><div class="row" style="border:0">মাসিক বেতন: <b>'+money(me.salary)+'</b></div></div><div class="card"><b>প্রাপ্ত বেতন ও অগ্রিম</b>'+(D.cash.length?D.cash.map(function(c){return'<div class="row"><b>'+money(num(c.amt)+num(c.advcut))+'</b> '+(c.adv?'<span class="bd p">অগ্রিম</span>':c.sm?'<span class="bd">'+mlab(c.sm)+'</span>':'')+'<small>'+fdate(c.date)+(c.advcut?' • অগ্রিম কর্তন '+money(c.advcut):'')+'</small></div>'}).join(''):'<div class="empty">কোনো রেকর্ড নেই</div>')+'</div>'+(ev.length?'<div class="card"><b>⭐ আমার মূল্যায়ন</b>'+ev.map(function(x){return'<div class="row">'+mlab(x.month)+' — <b>'+bn(x.total||0)+'/৪০</b>'+(x.remark?'<small>'+esc(x.remark)+'</small>':'')+'</div>'}).join('')+'</div>':'');
+}
+function vMe(){
+  var m=D.me||{};return vPay()+vMe2(m)}
+function vMe2(m){
+  var R=function(a,b){return b?'<div class="row"><small>'+a+'</small>'+esc(b)+'</div>':''};
+  return'<div class="card"><b>👤 আমার তথ্য</b>'+R('নাম',m.name)+R('কর্মচারী আইডি',m.eid)+R('পদবি',m.role)+R('বিভাগ',m.dept)+R('মোবাইল',m.phone)+R('যোগদান',m.join?fdate(m.join):'')+R('চাকরির ধরন',m.jtype)+R('শিক্ষাগত যোগ্যতা',m.qual)+R('প্রশিক্ষণ',m.train)+R('ঠিকানা',m.addr)+'<div class="note" style="margin:10px 0 0">তথ্যে ভুল থাকলে মাদ্রাসার অফিসে জানান।</div></div><div style="padding:0 12px"><button class="btn r" data-a="out">লগ আউট</button></div>';
+}
+document.addEventListener('click',function(e){
+  var b=e.target.closest('[data-a]');if(!b)return;var a=b.dataset.a,g=function(i){return(($('#'+i)||{}).value||'').trim()};
+  if(a==='ckIn'){var td=today();col('tcheck').doc(td+'_'+SID).set({id:td+'_'+SID,sid:SID,sname:(D.me||{}).name||'',date:td,at:firebase.firestore.FieldValue.serverTimestamp()}).then(function(){toast('চেক-ইন হয়েছে ✅')}).catch(function(er){toast('চেক-ইন যায়নি ('+(er.code||'')+')')});return}
+  if(a==='qpSend'){var qi=b.dataset.id,ql=g('qpL_'+qi),qn=g('qpN_'+qi);if(!ql&&!qn){toast('লিংক বা নোট দিন',true);return}col('qpaper').doc(qi).update({link:ql,note:qn,status:'submitted',subAt:Date.now()}).then(function(){toast('জমা হয়েছে ✅')}).catch(function(er){toast('যায়নি ('+(er.code||'')+')')});return}
+  if(a==='fixSend'){var fd=g('fxD'),fi=g('fxI'),fo=g('fxO'),fr=g('fxR');if(!fd||(!fi&&!fo)||!fr){toast('তারিখ, অন্তত একটি সময় ও কারণ দিন');return}var fid='fx'+Date.now().toString(36)+Math.floor(Math.random()*1e4);col('tfix').doc(fid).set({id:fid,sid:SID,sname:(D.me||{}).name||'',date:fd,inT:fi,outT:fo,reason:fr,status:'pending',ts:Date.now()}).then(function(){toast('আবেদন পাঠানো হয়েছে ✅');$('#fxR').value=''}).catch(function(er){toast('যায়নি ('+(er.code||'')+')')});return}
+  if(a==='supOk'){col('halldu').doc(b.dataset.id).update({supOk:true,supOkAt:today()}).then(function(){toast('নিশ্চিত হয়েছে ✅')}).catch(function(er){toast('যায়নি ('+(er.code||'')+')')});return}
+  if(a==='ckOut'){var td2=today();col('tcheck').doc(td2+'_'+SID).update({out:firebase.firestore.FieldValue.serverTimestamp()}).then(function(){toast('চেক-আউট হয়েছে')}).catch(function(er){toast(er.code||'')});return}
+  if(a==='ctab'){CT=b.dataset.v;render();return}
+  if(a==='mkSave'){var ex=EXS.filter(function(x){return x.id===MX})[0];if(!ex)return;var sb=ex.subjects[MS],up={},bad='';
+    [].forEach.call(document.querySelectorAll('.mk'),function(i){var raw=i.value.trim(),old=(ex.marks&&ex.marks[i.dataset.sid]&&ex.marks[i.dataset.sid][MS]);old=(old===undefined||old===null)?'':String(old);if(raw===old)return;if(raw!==''){var n=num(raw);if(n<0||n>sb.full){bad=i.dataset.sid;return}raw=n}up['marks.'+i.dataset.sid+'.'+MS]=raw});
+    if(bad){toast('নম্বর ০ থেকে '+bn(sb.full)+'-এর মধ্যে দিন');return}if(!Object.keys(up).length){toast('কোনো পরিবর্তন নেই');return}up.ts=Date.now();
+    col('exams').doc(ex.id).update(up).then(function(){toast('নম্বর সংরক্ষিত ✅')}).catch(function(er){toast('সংরক্ষণ যায়নি ('+(er.code||'')+')')});return}
+  if(a==='hwSave'){var ti=g('hwT');if(!ti){toast('শিরোনাম লিখুন');return}var id='hw'+Date.now().toString(36)+Math.floor(Math.random()*1e4);col('homework').doc(id).set({id:id,cls:CL,sid:SID,tname:(D.me||{}).name||'',date:today(),subject:g('hwS'),title:ti,body:g('hwB'),due:g('hwD'),ts:Date.now()}).then(function(){toast('প্রকাশিত ✅');['hwS','hwT','hwB','hwD'].forEach(function(i){$('#'+i).value=''})}).catch(function(er){toast('যায়নি ('+(er.code||'')+')')});return}
+  if(a==='hwDel'){col('homework').doc(b.dataset.id).delete().then(function(){toast('মোছা হয়েছে')}).catch(function(er){toast(er.code||'')});return}
+  if(a==='rmSave'){var sid=g('rmS'),tx=g('rmT');if(!sid||!tx){toast('ছাত্র ও মন্তব্য দিন');return}var st=D.sts.filter(function(x){return x.id===sid})[0],id2='rm'+Date.now().toString(36)+Math.floor(Math.random()*1e4);col('remarks').doc(id2).set({id:id2,cls:CL,stid:sid,stname:st?st.name:'',kind:g('rmK'),text:tx,vis:$('#rmV').checked,date:today(),tid:SID,tname:(D.me||{}).name||'',ts:Date.now()}).then(function(){toast('সংরক্ষিত ✅');$('#rmT').value=''}).catch(function(er){toast('যায়নি ('+(er.code||'')+')')});return}
+  if(a==='rmDel'){col('remarks').doc(b.dataset.id).delete().then(function(){toast('মোছা হয়েছে')}).catch(function(er){toast(er.code||'')});return}
+  if(a==='att'){var k=AD+'|'+AC;DRAFT[k][b.dataset.id]=b.dataset.v;[].forEach.call(b.parentNode.children,function(x){x.classList.toggle('on',x.dataset.v===b.dataset.v)});attSum();return}
+  if(a==='allP'){var k2=AD+'|'+AC;actSts().forEach(function(s){DRAFT[k2][s.id]='p'});render();return}
+  if(a==='attSave'){var k3=AD+'|'+AC,dd=DRAFT[k3];if(!dd)return;var rr={};actSts().forEach(function(s){rr[s.id]=dd[s.id]||'p'});col('attendance').doc(attId()).set({id:attId(),date:AD,cls:AC,rec:rr,ts:Date.now(),by:'teacher:'+SID}).then(function(){toast('হাজিরা সংরক্ষিত ✅')}).catch(function(er){toast('সংরক্ষণ যায়নি ('+(er.code||'')+')')});return}
+  if(a==='waAbs'){var st=D.sts.filter(function(x){return x.id===b.dataset.id})[0];if(!st)return;var ph=String(st.fPh||st.phone||st.mPh||'').replace(/\D/g,'');if(ph.length===11&&ph[0]==='0')ph='88'+ph;window.open('https://wa.me/'+ph+'?text='+encodeURIComponent('আসসালামু আলাইকুম। আপনার সন্তান '+st.name+' ('+st.cls+') আজ '+fdate(AD)+' তারিখে মাদ্রাসায় অনুপস্থিত ছিল। — '+((D.me||{}).name||'শিক্ষক')),'_blank');return}
+  if(a==='tog'){reg=!reg;render();return}
+  if(a==='pg'){page=b.dataset.v;render();window.scrollTo(0,0);return}
+  if(a==='out'){auth.signOut();return}
+  if(a==='doIn'){var m=g('aM'),p=g('aP');if(!/^01[3-9]\d{8}$/.test(m)||p.length!==6){toast('সঠিক মোবাইল ও ৬ সংখ্যার পিন দিন');return}auth.signInWithEmailAndPassword('t'+m+DOM,p).catch(function(er){toast(/password|credential|user-not/.test(er.code||'')?'নম্বর বা পিন ভুল':er.message)});return}
+  if(a==='doReg'){var n=g('aN'),m2=g('aM'),p2=g('aP');if(n.length<2||!/^01[3-9]\d{8}$/.test(m2)||!/^\d{6}$/.test(p2)){toast('নাম, সঠিক মোবাইল ও ৬ সংখ্যার পিন দিন');return}if(p2!==g('aP2')){toast('দুইবার পিন মেলেনি');return}
+    auth.createUserWithEmailAndPassword('t'+m2+DOM,p2).then(function(c){return base.collection('tchreq').doc(c.user.uid).set({id:c.user.uid,uid:c.user.uid,name:n,phone:m2,status:'pending',ts:Date.now()})}).catch(function(er){toast(/already/.test(er.code||'')?'এই নম্বরে অ্যাকাউন্ট আগেই খোলা':er.message)});return}
+  if(a==='applyLv'){var f=g('lF'),t=g('lE')||f;if(!f){toast('শুরুর তারিখ দিন');return}if(t<f){toast('শেষ তারিখ আগে হতে পারে না');return}
+    var id='lv'+Date.now().toString(36)+Math.floor(Math.random()*1e4);
+    col('leaves').doc(id).set({id:id,sid:SID,sname:(D.me||{}).name||'',type:g('lT'),from:f,to:t,days:days(f,t),reason:g('lR'),status:'pending',applied:today(),ts:Date.now(),by:'teacher'}).then(function(){toast('আবেদন পাঠানো হয়েছে ✅');$('#lR').value=''}).catch(function(er){toast('পাঠানো যায়নি ('+(er.code||'')+')')});return}
+  if(a==='cancelLv'){col('leaves').doc(b.dataset.id).update({status:'cancelled',ts:Date.now()}).then(function(){toast('আবেদন বাতিল হয়েছে')}).catch(function(er){toast(er.code||'')});return}
+});
+document.addEventListener('change',function(e){var i=e.target.id;if(i==='acs'){AC=e.target.value;render()}else if(i==='mxs'){MX=e.target.value;MS=0;render()}else if(i==='mss'){MS=+e.target.value;render()}else if(i==='cls1'){CL=e.target.value;render()}else if(i==='adt'){AD=e.target.value||today();render()}});
+if(CFG)start();else render();
+})();
+document.addEventListener('change',function(e){if(e.target.id==='rmK'){var v=$('#rmV');if(v)v.checked=RKH.indexOf(e.target.value)<0}});
+</script></body></html>

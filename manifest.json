@@ -1,0 +1,38 @@
+{
+  "id": "./",
+  "name": "উত্তর ঘাটচেক গাউছিয়া তৈয়্যাবিয়া ক্বাছিমিয়া সুন্নিয়া দাখিল মাদরাসা",
+  "short_name": "মাদ্রাসা",
+  "description": "মাদ্রাসা ম্যানেজমেন্ট সিস্টেম — ছাত্র-শিক্ষক, হাজিরা, ফি, ফলাফল ও কমিটির ব্যবস্থাপনা।",
+  "lang": "bn",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#0b6b4f",
+  "categories": [
+    "education",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
