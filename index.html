@@ -1533,6 +1533,7 @@ function pubPublish(){
 
 /* ---------- helpers: download / csv / photo ---------- */
 function photoRow(p,v){return'<input type="hidden" id="'+p+'Photo" value="'+esc(v||'')+'"><div class="row"><div class="av" id="'+p+'Prev" style="width:64px;height:64px;font-size:26px">'+(v?'<img src="'+esc(v)+'" alt="">':'📷')+'</div><label class="btn sec sm" style="margin:0;cursor:pointer">ছবি বাছাই করুন<input type="file" id="'+p+'PhotoFile" accept="image/*" style="display:none"></label></div>'}
+function sesTail(n){var e=function(x){return String(x||'').replace(/[০-৯]/g,function(d){return'০১২৩৪৫৬৭৮৯'.indexOf(d)})},ss=cfg().session;if(!ss||e(n).indexOf(e(ss))>=0)return'';return' — '+bn(esc(ss))+' ইং'}
 function dl(name,text,type){var b=new Blob([text],{type:type}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)}
 
 /* ---------- সুন্দর Excel (.xlsx) আউটপুট ---------- */
@@ -1553,8 +1554,10 @@ function xlsxBuild(title,rows,numCols,orgName,extra){
   x+='<row r="4" ht="24" customHeight="1">'+cell(4,0,inf[0],11)+fill(4,11,1,t1)+cell(4,t1,inf[1],11)+fill(4,11,t1+1,t2)+cell(4,t2,inf[2],11)+fill(4,11,t2+1,n)+'</row>';
   x+='<row r="5" ht="34" customHeight="1">'+rows[0].map(function(h,i){return cell(5,i,h,3)}).join('')+'</row>';
   var NC=o.nums||[],NM=o.name,L=[rows[0].map(function(h){return Math.max(6,String(h).length*1.25+3)})][0];
-  rows.slice(1).forEach(function(r,ri){var z=ri%2,rn=ri+6;
-    x+='<row r="'+rn+'" ht="22" customHeight="1">'+r.map(function(v,i){v=xlClean(v);var isN=NC.indexOf(rows[0][i])>=0&&v!==''&&!isNaN(+v),st=rows[0][i]===NM?(z?15:14):(isN?(z?13:12):((/ঠিকানা|নাম/.test(rows[0][i]))?(z?5:4):(z?13:12)));var ln=String(v).length*1.15+3;if(ln>L[i])L[i]=Math.min(42,ln);return cell(rn,i,isN?+v:v,st,isN)}).join('')+'</row>';});
+  rows.slice(1).forEach(function(r){r.forEach(function(v,i){var ln=String(xlClean(v)).length*1.15+3;if(ln>L[i])L[i]=Math.min(42,ln)})});
+  var WF=L.map(function(c,i){return+(W[rows[0][i]]||c)});
+  rows.slice(1).forEach(function(r,ri){var z=ri%2,rn=ri+6,nl=1;r.forEach(function(v,i){var t=String(xlClean(v));nl=Math.max(nl,Math.ceil((t.length*1.3+2)/Math.max(6,WF[i]-1)))});
+    x+='<row r="'+rn+'" ht="'+Math.min(300,Math.max(22,nl*19+4))+'" customHeight="1">'+r.map(function(v,i){v=xlClean(v);var isN=NC.indexOf(rows[0][i])>=0&&v!==''&&!isNaN(+v),st=rows[0][i]===NM?(z?15:14):(isN?(z?13:12):((/ঠিকানা|নাম/.test(rows[0][i]))?(z?5:4):(z?13:12)));var ln=String(v).length*1.15+3;if(ln>L[i])L[i]=Math.min(42,ln);return cell(rn,i,isN?+v:v,st,isN)}).join('')+'</row>';});
   var tot=rows.length+4;
   x+='<row r="'+(tot+1)+'" ht="20" customHeight="1">'+cell(tot+1,0,'তৈরির তারিখ: '+todayISO()+' • '+(o.foot||''),0)+'</row>';
   var cols='<cols>'+L.map(function(c,i){var w=W[rows[0][i]]||c;return'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+(+w).toFixed(1)+'" customWidth="1"/>'}).join('')+'</cols>';
@@ -1566,9 +1569,10 @@ function xlsxBuild(title,rows,numCols,orgName,extra){
   var x='<row r="1" ht="30" customHeight="1">'+cell(1,0,orgName||'',1)+fill(1,1)+'</row>';
   x+='<row r="2" ht="22" customHeight="1">'+cell(2,0,title+' — তারিখ: '+todayISO()+' — মোট '+(rows.length-1)+' টি',2)+fill(2,2)+'</row>';
   x+='<row r="3" ht="34" customHeight="1">'+rows[0].map(function(h,i){return cell(3,i,h,3)}).join('')+'</row>';
+  rows.slice(1).forEach(function(r){r.forEach(function(v,i){var L=String(xlClean(v)).length*1.2+2;if(L>w[i])w[i]=Math.min(40,L)})});
   rows.slice(1).forEach(function(r,ri){
-    var z=ri%2,rn=ri+4;
-    x+='<row r="'+rn+'">'+r.map(function(v,i){v=xlClean(v);var isN=numCols.indexOf(i)>=0&&v!==''&&!isNaN(+v);var L=String(v).length*1.2+2;if(L>w[i])w[i]=Math.min(40,L);return cell(rn,i,isN?+v:v,isN?(z?7:6):(z?5:4),isN)}).join('')+'</row>';
+    var z=ri%2,rn=ri+4,ln=1;r.forEach(function(v,i){var L=String(xlClean(v)).length*1.25+2;ln=Math.max(ln,Math.ceil(L/Math.max(8,w[i]-1)))});
+    x+='<row r="'+rn+'"'+(ln>1?' ht="'+Math.min(300,ln*19+4)+'" customHeight="1"':'')+'>'+r.map(function(v,i){v=xlClean(v);var isN=numCols.indexOf(i)>=0&&v!==''&&!isNaN(+v);return cell(rn,i,isN?+v:v,isN?(z?7:6):(z?5:4),isN)}).join('')+'</row>';
   });
   var cols='<cols>'+w.map(function(c,i){return'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+c.toFixed(1)+'" customWidth="1"/>'}).join('')+'</cols>';
   var sheet='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="A1:'+last+(rows.length+2)+'"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="3" topLeftCell="A4" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="18"/>'+cols+'<sheetData>'+x+'</sheetData><autoFilter ref="A3:'+last+(rows.length+2)+'"/><mergeCells count="2"><mergeCell ref="A1:'+last+'1"/><mergeCell ref="A2:'+last+'2"/></mergeCells><pageMargins left="0.3" right="0.3" top="0.4" bottom="0.4" header="0.2" footer="0.2"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>';
@@ -1934,11 +1938,15 @@ function vTlogin(){
 function tabPrint(){
   var ex=S.exams.filter(function(x){return x.id===UI.exam})[0];if(!ex)return;var rs=calcResult(ex).filter(function(r){return r.entered});if(!rs.length){toast('নম্বর এন্ট্রি নেই',true);return}
   rs.sort(function(a,b){return byRoll(a.st,b.st)});var subs=rs[0].subs.map(function(x){return x.n});
-  var th='<th>ক্রম</th><th>রোল</th><th>নাম</th>'+subs.map(function(n){return'<th style="font-size:11px">'+esc(n)+'</th>'}).join('')+'<th>মোট</th><th>%</th><th>GPA</th><th>গ্রেড</th><th>মেধা</th><th>ফল</th>';
-  var full=rs[0].subs.map(function(x){return x.full});
-  var rows=rs.map(function(r,i){return'<tr><td>'+bn(i+1)+'</td><td>'+bn(r.st.roll||'')+'</td><td style="white-space:nowrap;text-align:left">'+esc(r.st.name)+'</td>'+r.subs.map(function(x){return'<td class="n">'+(x.has?bn(x.o):'—')+(x.pass||!x.has?'':'*')+'</td>'}).join('')+'<td class="n"><b>'+bn(r.tot)+'</b></td><td class="n">'+bn(Math.round(r.pct*10)/10)+'</td><td class="n">'+bn(r.gpa.toFixed(2))+'</td><td>'+esc(r.grade)+'</td><td>'+(r.pos?bn(r.pos):'—')+'</td><td>'+(r.fail?'অকৃতকার্য':'উত্তীর্ণ')+'</td></tr>'}).join('');
-  var cls=rs[0].st.cls;
-  printHTML('<div class="pb" data-land="1"'+(rs.length<=34?' data-fit="1"':'')+' style="font-size:12px">'+hdr()+'<h2>'+esc(ex.name)+' ফলাফল বিবরণ — '+bn(esc(cfg().session))+' ইং<br><span style="font-size:14px">শ্রেণি: '+esc(cls)+'</span></h2><table style="font-size:11.5px;width:100%"><tr>'+th+'</tr><tr><th colspan="3">পূর্ণমান</th>'+full.map(function(f){return'<th>'+bn(f)+'</th>'}).join('')+'<th>'+bn(rs[0].full)+'</th><th colspan="5"></th></tr>'+rows+'</table><div style="margin-top:6px">* চিহ্নিত নম্বর অকৃতকার্য বিষয়। পরীক্ষার্থী: '+bn(rs.length)+' • উত্তীর্ণ: '+bn(rs.filter(function(r){return!r.fail}).length)+'</div><div class="sign"><span>শ্রেণি শিক্ষক</span><span>পরীক্ষা নিয়ন্ত্রক</span><span>'+esc(cfg().head||'অধ্যক্ষ')+'</span></div></div>');
+  var full=rs[0].subs.map(function(x){return x.full}),cls=rs[0].st.cls,OR=['','প্রথম','দ্বিতীয়','তৃতীয়','চতুর্থ','পঞ্চম','ষষ্ঠ','সপ্তম','অষ্টম','নবম','দশম','একাদশ','দ্বাদশ','ত্রয়োদশ','চতুর্দশ','পঞ্চদশ','ষোড়শ','সপ্তদশ','অষ্টাদশ','ঊনবিংশ','বিংশ'];
+  var ord=function(n){return OR[n]||bn(n)+'তম'};
+  var th='<th>রোল</th><th>শিক্ষার্থীর নাম</th>'+subs.map(function(n,i){return'<th>'+esc(n)+'<br><small>('+bn(full[i])+')</small></th>'}).join('')+'<th>মোট<br><small>('+bn(rs[0].full)+')</small></th><th>গড় %</th><th>GPA</th><th>গ্রেড</th><th>মেধাস্থান</th><th>মন্তব্য</th>';
+  var rows=rs.map(function(r,i){var bg=r.fail?'#f8dadf':(r.pos&&r.pos<=3?'#f5e6b8':(i%2?'#f4f6f5':'#fff'));
+    return'<tr style="background:'+bg+'"><td>'+bn(r.st.roll||'')+'</td><td class="nm">'+esc(r.st.name)+'</td>'+r.subs.map(function(x){return'<td class="mk">'+(x.has?bn(x.o):'—')+(x.pass||!x.has?'':'*')+'</td>'}).join('')+'<td><b>'+bn(r.tot)+'</b></td><td>'+bn(Math.round(r.pct*10)/10)+'</td><td>'+bn(r.gpa.toFixed(2))+'</td><td><b>'+esc(r.grade)+'</b></td><td>'+(r.pos?bn(r.pos):'—')+'</td><td><b>'+(r.fail?'অনুত্তীর্ণ':(r.pos?ord(r.pos):'উত্তীর্ণ'))+'</b></td></tr>'}).join('');
+  var ses=cfg().session?'শিক্ষাবর্ষ : '+bn(esc(cfg().session))+' ইং':'';
+  var pass=rs.filter(function(r){return!r.fail}).length;
+  var css='<style>.rs{font-family:inherit;color:#111}.rs .tp{text-align:center;line-height:1.5}.rs .rh{display:flex;align-items:center;gap:14px;margin-bottom:4px}.rs .rh img{width:84px;height:84px;object-fit:contain}.rs .rh>div{flex:1;text-align:center}.rs .nm0{font-size:26px;font-weight:800;color:#0b6b3a;line-height:1.25}.rs .rbar{background:#0b6b3a;color:#fff;text-align:center;font-weight:800;font-size:20px;padding:7px;border-top:3px solid #d9a521;margin-top:6px}.rs .ses{background:#fdf1cf;text-align:center;font-weight:700;padding:6px;border-bottom:3px solid #d9a521;font-size:14px}.rs .cl{border:2px solid #0b6b3a;background:#e4f1ea;color:#0b6b3a;font-weight:800;text-align:center;font-size:18px;padding:6px;margin-top:10px}.rs table{width:100%;border-collapse:collapse;font-size:13px}.rs th{background:#0b6b3a;color:#fff;border:1px solid #0b6b3a;padding:5px 4px;text-align:center;font-weight:700}.rs th small{font-weight:400;opacity:.9}.rs td{border:1px solid #333;padding:5px 4px;text-align:center}.rs td.nm{text-align:left;font-weight:700;white-space:nowrap}.rs td.mk{color:#1a1aff;font-weight:700}.rs table.sm{border-collapse:collapse;margin-top:12px;width:auto}.rs .sm td{background:#fdf1cf;border:1.5px solid #111;padding:5px 10px;font-weight:700;text-align:left}.rs .sm td+td{background:#fff;text-align:center;min-width:60px}</style>';
+  printHTML(css+'<div class="pb rs" data-land="1"'+(rs.length<=26?' data-fit="1"':'')+'><div class="tp" style="font-size:20px;font-family:serif">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div><div class="rh">'+(LOGO?'<img src="'+LOGO+'" alt="">':'')+'<div><div class="nm0">'+esc(cfg().name)+'</div>'+(cfg().addr?'<div style="font-weight:700;margin-top:2px">'+esc(cfg().addr)+'</div>':'')+(cfg().phone?'<div>মোবাইল: '+bn(esc(cfg().phone))+'</div>':'')+'</div></div><div class="rbar">'+esc(ex.name)+' ফলাফল</div><div class="ses">'+ses+'</div><div class="cl">'+esc(cls)+'</div><table><tr>'+th+'</tr>'+rows+'</table><table class="sm"><tr><td>মোট পরীক্ষার্থী</td><td>'+bn(rs.length)+'</td></tr><tr><td>উত্তীর্ণ</td><td>'+bn(pass)+'</td></tr><tr><td>অনুত্তীর্ণ</td><td>'+bn(rs.length-pass)+'</td></tr></table><div style="font-size:11.5px;margin-top:4px">* চিহ্নিত নম্বর অকৃতকার্য বিষয়।</div><div class="sign"><span>শ্রেণি শিক্ষক</span><span>পরীক্ষা নিয়ন্ত্রক</span><span>'+esc(cfg().head||'অধ্যক্ষ')+'</span></div></div>');
 }
 
 
