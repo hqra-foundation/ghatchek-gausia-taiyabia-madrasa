@@ -1,5 +1,5 @@
 /* অফলাইন সাপোর্ট: অ্যাপের ফাইল ফোনে জমিয়ে রাখে, তাই ডাটা ছাড়াও খোলে */
-var C='madrasa-v2';
+var C='madrasa-v3';
 var CROSS=/^(www\.gstatic\.com|fonts\.googleapis\.com|fonts\.gstatic\.com|cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|unpkg\.com|code\.jquery\.com)$/;
 var PRE=['./','https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js','https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js','https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js'];
 self.addEventListener('install',function(e){
